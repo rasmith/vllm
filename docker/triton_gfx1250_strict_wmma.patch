@@ -21,7 +21,7 @@ index d959cb337..205f6fb1e 100644
          with tempfile.NamedTemporaryFile() as tmp_out:
              with tempfile.NamedTemporaryFile() as tmp_in:
 diff --git a/third_party/amd/lib/TritonAMDGPUTransforms/WmmaGroup.cpp b/third_party/amd/lib/TritonAMDGPUTransforms/WmmaGroup.cpp
-index ac7a5be3a..86398a9a6 100644
+index ac7a5be3a..7c198d05c 100644
 --- a/third_party/amd/lib/TritonAMDGPUTransforms/WmmaGroup.cpp
 +++ b/third_party/amd/lib/TritonAMDGPUTransforms/WmmaGroup.cpp
 @@ -113,9 +113,8 @@ WmmaDatabase::WmmaDatabase(MLIRContext *context) {
@@ -96,3 +96,25 @@ index ac7a5be3a..86398a9a6 100644
  
        // iu4 inputs
        // wmma_i32_16x16x16_iu4
+@@ -320,15 +317,12 @@ WmmaScaleDatabase::WmmaScaleDatabase(MLIRContext *context) {
+ 
+   // Reference: llvm/include/llvm/IR/IntrinsicsAMDGPU.td
+   wmmaScaleMap = {
+-      TRITON_WMMA_SCALE_v_feature(3, 16, 16, f32T, 0u /*isScale16*/,
+-                                  WmmaScaleIntrinsic::IntrinsicFamily::F8F6F4,
+-                                  "llvm.amdgcn.wmma.scale.f32.16x16x128.f8f6f4",
+-                                  128, kWmmaRestrictedInstsFeature),
+-      TRITON_WMMA_SCALE_v_feature(
+-          3, 16, 16, f32T, 1u /*isScale16*/,
+-          WmmaScaleIntrinsic::IntrinsicFamily::F8F6F4,
+-          "llvm.amdgcn.wmma.scale16.f32.16x16x128.f8f6f4", 128,
+-          kWmmaRestrictedInstsFeature),
++      TRITON_WMMA_SCALE_v(3, 16, 16, f32T, 0u /*isScale16*/,
++                          WmmaScaleIntrinsic::IntrinsicFamily::F8F6F4,
++                          "llvm.amdgcn.wmma.scale.f32.16x16x128.f8f6f4", 128),
++      TRITON_WMMA_SCALE_v(3, 16, 16, f32T, 1u /*isScale16*/,
++                          WmmaScaleIntrinsic::IntrinsicFamily::F8F6F4,
++                          "llvm.amdgcn.wmma.scale16.f32.16x16x128.f8f6f4", 128),
+       TRITON_WMMA_SCALE_v_feature(3, 32, 16, f32T, 0u /*isScale16*/,
+                                   WmmaScaleIntrinsic::IntrinsicFamily::F4,
+                                   "llvm.amdgcn.wmma.scale.f32.32x16x128.f4",
