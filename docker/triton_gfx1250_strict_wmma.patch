@@ -1,5 +1,27 @@
+diff --git a/third_party/amd/backend/compiler.py b/third_party/amd/backend/compiler.py
+index d959cb337..205f6fb1e 100644
+--- a/third_party/amd/backend/compiler.py
++++ b/third_party/amd/backend/compiler.py
+@@ -766,7 +766,7 @@ class HIPBackend(BaseBackend):
+         metadata["name"] = names[0]
+         # llvm -> hsaco
+         flags = get_llvm_flags(options.arch)
+-        features = ''
++        features = '+wmma-n16-insts' if options.arch == "gfx1250-strict" else ''
+         target_triple = get_amd_codegen_target_triple(options.arch)
+         ir_hash = hashlib.sha256(src.encode("utf-8")).hexdigest()
+         dump_file_id = names[0] + '_' + ir_hash
+@@ -816,6 +816,8 @@ class HIPBackend(BaseBackend):
+         target_features = []
+         if knobs.compilation.enable_asan:
+             target_features.append('+xnack')
++        if options.arch == "gfx1250-strict":
++            target_features.append('+wmma-n16-insts')
+         hsaco = assemble_amdgcn(src, options.arch, ','.join(target_features))
+         with tempfile.NamedTemporaryFile() as tmp_out:
+             with tempfile.NamedTemporaryFile() as tmp_in:
 diff --git a/third_party/amd/lib/TritonAMDGPUTransforms/WmmaGroup.cpp b/third_party/amd/lib/TritonAMDGPUTransforms/WmmaGroup.cpp
-index 01e5c1923..f159d36ab 100644
+index ac7a5be3a..86398a9a6 100644
 --- a/third_party/amd/lib/TritonAMDGPUTransforms/WmmaGroup.cpp
 +++ b/third_party/amd/lib/TritonAMDGPUTransforms/WmmaGroup.cpp
 @@ -113,9 +113,8 @@ WmmaDatabase::WmmaDatabase(MLIRContext *context) {
